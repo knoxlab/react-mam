@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppModal } from './AppModal';
 import { copyText, issueShareLink } from '../api';
+import { apiUrl } from '../basePath';
 
 interface ShareRow {
   id?: string;
@@ -48,8 +49,7 @@ export function ShareModal({ open, siteId, contentId, assetTitle, onClose, onIss
     if (!siteId || !contentId) return;
     setLoading(true);
     try {
-      const res = await fetch(
-        `/api/v1/sites/${encodeURIComponent(siteId)}/contents/${encodeURIComponent(contentId)}/shares`,
+      const res = await fetch(apiUrl(`/api/v1/sites/${encodeURIComponent(siteId)}/contents/${encodeURIComponent(contentId)}/shares`),
         { headers: { Accept: 'application/json' }, credentials: 'include', cache: 'no-store' }
       );
       if (res.ok) {
@@ -111,10 +111,9 @@ export function ShareModal({ open, siteId, contentId, assetTitle, onClose, onIss
   async function revoke(row: ShareRow) {
     if (!row.id) return;
     try {
-      const res = await fetch(
-        `/api/v1/sites/${encodeURIComponent(siteId)}/contents/${encodeURIComponent(
+      const res = await fetch(apiUrl(`/api/v1/sites/${encodeURIComponent(siteId)}/contents/${encodeURIComponent(
           contentId
-        )}/shares/${encodeURIComponent(row.id)}`,
+        )}/shares/${encodeURIComponent(row.id)}`),
         { method: 'DELETE', credentials: 'include' }
       );
       if (res.ok || res.status === 204) {

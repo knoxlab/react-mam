@@ -1,3 +1,4 @@
+import { apiUrl } from './basePath';
 import type {
   ActivityItem,
   AssetKind,
@@ -58,7 +59,7 @@ export interface CurrentUser {
 
 export async function fetchCurrentUser(): Promise<CurrentUser> {
   try {
-    const res = await fetch('/api/v1/auth/me', {
+    const res = await fetch(apiUrl('/api/v1/auth/me'), {
       headers: { Accept: 'application/json' },
       credentials: 'include',
       cache: 'no-store'
@@ -70,7 +71,7 @@ export async function fetchCurrentUser(): Promise<CurrentUser> {
     let userId = '';
     let roles: string[] = [];
     try {
-      const meRes = await fetch('/api/v1/me', {
+      const meRes = await fetch(apiUrl('/api/v1/me'), {
         headers: { Accept: 'application/json' },
         credentials: 'include',
         cache: 'no-store'
@@ -106,7 +107,7 @@ export async function login(
   password: string
 ): Promise<{ ok: boolean; error?: string; user?: CurrentUser }> {
   try {
-    const res = await fetch('/api/v1/auth/login', {
+    const res = await fetch(apiUrl('/api/v1/auth/login'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       credentials: 'include',
@@ -131,7 +132,7 @@ export async function login(
 
 export async function logout(): Promise<void> {
   try {
-    await fetch('/api/v1/auth/logout', {
+    await fetch(apiUrl('/api/v1/auth/logout'), {
       method: 'POST',
       credentials: 'include',
       headers: { Accept: 'application/json' }
@@ -179,8 +180,7 @@ export async function loadContentForm(
   code = 'media_asset'
 ): Promise<ContentForm | null> {
   try {
-    const res = await fetch(
-      `/api/v1/delivery/sites/${encodeURIComponent(siteId)}/content-forms/${encodeURIComponent(code)}`,
+    const res = await fetch(apiUrl(`/api/v1/delivery/sites/${encodeURIComponent(siteId)}/content-forms/${encodeURIComponent(code)}`),
       {
         headers: { Accept: 'application/json' },
         credentials: 'include',
@@ -226,7 +226,7 @@ export async function uploadMediaFile(
   const fd = new FormData();
   fd.append('file', file, file.name);
   try {
-    const res = await fetch(`/api/v1/sites/${encodeURIComponent(siteId)}/media/knox/upload`, {
+    const res = await fetch(apiUrl(`/api/v1/sites/${encodeURIComponent(siteId)}/media/knox/upload`), {
       method: 'POST',
       credentials: 'include',
       body: fd
@@ -266,7 +266,7 @@ export async function uploadMediaFile(
 
 export async function loadContentTypeId(siteId: string, code = 'media_asset'): Promise<string> {
   try {
-    const res = await fetch(`/api/v1/sites/${encodeURIComponent(siteId)}/content-types`, {
+    const res = await fetch(apiUrl(`/api/v1/sites/${encodeURIComponent(siteId)}/content-types`), {
       headers: { Accept: 'application/json' },
       credentials: 'include',
       cache: 'no-store'
@@ -309,7 +309,7 @@ export async function createMediaAssetDraft(
   if (!fields.version_s) fields.version_s = 'v1';
 
   try {
-    const res = await fetch(`/api/v1/sites/${encodeURIComponent(siteId)}/contents`, {
+    const res = await fetch(apiUrl(`/api/v1/sites/${encodeURIComponent(siteId)}/contents`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       credentials: 'include',
@@ -474,7 +474,7 @@ async function queryRows(
   status = 'PUBLISHED'
 ): Promise<ContentRow[] | null> {
   const url =
-    `/api/v1/delivery/sites/${encodeURIComponent(siteId)}/contents/query` +
+    apiUrl(`/api/v1/delivery/sites/${encodeURIComponent(siteId)}/contents/query`) +
     `?contentType=${encodeURIComponent(contentType)}&limit=50&orderBy=updatedAt&status=${encodeURIComponent(status)}`;
   try {
     const response = await fetch(url, {
@@ -492,8 +492,7 @@ async function queryRows(
 
 async function loadFolders(siteId: string): Promise<FolderNode[]> {
   try {
-    const response = await fetch(
-      `/api/v1/delivery/sites/${encodeURIComponent(siteId)}/folders`,
+    const response = await fetch(apiUrl(`/api/v1/delivery/sites/${encodeURIComponent(siteId)}/folders`),
       {
         headers: { Accept: 'application/json' },
         credentials: 'include',
@@ -642,8 +641,7 @@ export async function loadActivities(siteId: string, limit = 50): Promise<Activi
     return { items: [], total: 0, status: 'error', message: '未注入站点 ID' };
   }
   try {
-    const response = await fetch(
-      `/api/v1/sites/${encodeURIComponent(siteId)}/dashboard/activity?limit=${limit}`,
+    const response = await fetch(apiUrl(`/api/v1/sites/${encodeURIComponent(siteId)}/dashboard/activity?limit=${limit}`),
       {
         headers: { Accept: 'application/json' },
         credentials: 'include',
@@ -771,8 +769,7 @@ async function loadAdminMediaAssets(siteId: string): Promise<MediaAsset[]> {
   try {
     const ctId = await loadContentTypeId(siteId, 'media_asset');
     if (!ctId) return [];
-    const listRes = await fetch(
-      `/api/v1/sites/${encodeURIComponent(siteId)}/content-types/${encodeURIComponent(ctId)}/contents`,
+    const listRes = await fetch(apiUrl(`/api/v1/sites/${encodeURIComponent(siteId)}/content-types/${encodeURIComponent(ctId)}/contents`),
       { headers: { Accept: 'application/json' }, credentials: 'include', cache: 'no-store' }
     );
     if (!listRes.ok) return [];
@@ -789,7 +786,7 @@ async function loadAdminMediaAssets(siteId: string): Promise<MediaAsset[]> {
       list.map(async (item): Promise<ContentRow | null> => {
         if (!item.id) return null;
         try {
-          const vRes = await fetch(`/api/v1/contents/${encodeURIComponent(item.id)}/versions`, {
+          const vRes = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(item.id)}/versions`), {
             headers: { Accept: 'application/json' },
             credentials: 'include',
             cache: 'no-store'
@@ -867,7 +864,7 @@ export async function loadContentOperations(
 
   // 1) 版本历史（GET /contents/{id}/versions）
   try {
-    const res = await fetch(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`, {
+    const res = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`), {
       headers: { Accept: 'application/json' },
       credentials: 'include',
       cache: 'no-store'
@@ -899,8 +896,7 @@ export async function loadContentOperations(
   // 2) 站点审计中绑定到本内容的事件（objectId 匹配）
   if (siteId) {
     try {
-      const res = await fetch(
-        `/api/v1/sites/${encodeURIComponent(siteId)}/dashboard/activity?limit=100`,
+      const res = await fetch(apiUrl(`/api/v1/sites/${encodeURIComponent(siteId)}/dashboard/activity?limit=100`),
         {
           headers: { Accept: 'application/json' },
           credentials: 'include',
@@ -974,7 +970,7 @@ export async function performReview(
   // 1) 读取当前 fieldValues（最新版本）
   let fieldValues = '{}';
   try {
-    const verRes = await fetch(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`, {
+    const verRes = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`), {
       headers: { Accept: 'application/json' },
       credentials: 'include',
       cache: 'no-store'
@@ -1002,7 +998,7 @@ export async function performReview(
       : `驳回${comment ? `：${comment}` : ''}`;
 
   try {
-    const save = await fetch(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`, {
+    const save = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       credentials: 'include',
@@ -1028,7 +1024,7 @@ export async function performReview(
   // 3) 内容状态：通过 → PUBLISHED；驳回 → DRAFT
   const contentStatus = action === 'approve' ? 'PUBLISHED' : 'DRAFT';
   try {
-    const res = await fetch(`/api/v1/contents/${encodeURIComponent(contentId)}/status`, {
+    const res = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(contentId)}/status`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       credentials: 'include',
@@ -1056,7 +1052,7 @@ export async function loadFieldValues(
   contentId: string
 ): Promise<Record<string, unknown>> {
   try {
-    const res = await fetch(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`, {
+    const res = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`), {
       headers: { Accept: 'application/json' },
       credentials: 'include',
       cache: 'no-store'
@@ -1081,7 +1077,7 @@ export async function saveFieldPatch(
   const current = await loadFieldValues(contentId);
   const next = { ...current, ...patch };
   try {
-    const res = await fetch(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`, {
+    const res = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       credentials: 'include',
@@ -1118,8 +1114,7 @@ export async function loadVersionDiff(
   error?: string;
 }> {
   try {
-    const res = await fetch(
-      `/api/v1/contents/${encodeURIComponent(contentId)}/versions/diff?from=${from}&to=${to}`,
+    const res = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(contentId)}/versions/diff?from=${from}&to=${to}`),
       {
         headers: { Accept: 'application/json' },
         credentials: 'include',
@@ -1145,8 +1140,7 @@ export async function issueShareLink(
 ): Promise<{ ok: boolean; url?: string; tokenHint?: string; error?: string }> {
   if (!siteId || !contentId) return { ok: false, error: '缺少站点或内容 ID' };
   try {
-    const res = await fetch(
-      `/api/v1/sites/${encodeURIComponent(siteId)}/contents/${encodeURIComponent(contentId)}/shares`,
+    const res = await fetch(apiUrl(`/api/v1/sites/${encodeURIComponent(siteId)}/contents/${encodeURIComponent(contentId)}/shares`),
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -1344,7 +1338,7 @@ export async function loadAssetDetail(
     // 直接按 content UUID 拉详情（草稿/未发布）
     contentId = assetCode;
     try {
-      const res = await fetch(`/api/v1/contents/${encodeURIComponent(contentId)}`, {
+      const res = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(contentId)}`), {
         headers: { Accept: 'application/json' },
         credentials: 'include',
         cache: 'no-store'
@@ -1359,7 +1353,7 @@ export async function loadAssetDetail(
         return { ...empty, status: 'error', message: `详情接口 HTTP ${res.status}` };
       }
       const meta = (await res.json()) as { id?: string; title?: string; contentTypeId?: string };
-      const verRes = await fetch(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`, {
+      const verRes = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`), {
         headers: { Accept: 'application/json' },
         credentials: 'include',
         cache: 'no-store'
@@ -1406,15 +1400,14 @@ export async function loadAssetDetail(
       try {
         const ctId = await loadContentTypeId(siteId, 'media_asset');
         if (ctId) {
-          const listRes = await fetch(
-            `/api/v1/sites/${encodeURIComponent(siteId)}/content-types/${encodeURIComponent(ctId)}/contents`,
+          const listRes = await fetch(apiUrl(`/api/v1/sites/${encodeURIComponent(siteId)}/content-types/${encodeURIComponent(ctId)}/contents`),
             { headers: { Accept: 'application/json' }, credentials: 'include', cache: 'no-store' }
           );
           if (listRes.ok) {
             const list = (await listRes.json()) as Array<{ id?: string; title?: string }>;
             for (const item of list) {
               if (!item.id) continue;
-              const vRes = await fetch(`/api/v1/contents/${encodeURIComponent(item.id)}/versions`, {
+              const vRes = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(item.id)}/versions`), {
                 headers: { Accept: 'application/json' },
                 credentials: 'include',
                 cache: 'no-store'
@@ -1451,8 +1444,7 @@ export async function loadAssetDetail(
   // 分享链接（需登录，尽力而为）
   if (contentId) {
     try {
-      const shareRes = await fetch(
-        `/api/v1/sites/${encodeURIComponent(siteId)}/contents/${encodeURIComponent(contentId)}/shares`,
+      const shareRes = await fetch(apiUrl(`/api/v1/sites/${encodeURIComponent(siteId)}/contents/${encodeURIComponent(contentId)}/shares`),
         { headers: { Accept: 'application/json' }, credentials: 'include', cache: 'no-store' }
       );
       if (shareRes.ok) {

@@ -27,6 +27,7 @@ import { ShareModal } from '../ui/ShareModal';
 import { MessageModal } from '../ui/MessageModal';
 import { AppModal } from '../ui/AppModal';
 import { TagSuggestModal } from '../ui/TagSuggestModal';
+import { apiUrl } from '../basePath';
 
 function mapRole(role: string): string {
   const map: Record<string, string> = {
@@ -348,10 +349,9 @@ export function DetailPage({
         return;
       }
       try {
-        const res = await fetch(
-          `/api/v1/delivery/sites/${encodeURIComponent(siteId)}/media/${encodeURIComponent(
+        const res = await fetch(apiUrl(`/api/v1/delivery/sites/${encodeURIComponent(siteId)}/media/${encodeURIComponent(
             mediaId
-          )}/download-token`,
+          )}/download-token`),
           {
             method: 'POST',
             credentials: 'include',
@@ -368,9 +368,9 @@ export function DetailPage({
             data.url ||
             data.downloadUrl ||
             (data.token
-              ? `/api/v1/delivery/sites/${siteId}/media/${mediaId}/download?token=${encodeURIComponent(
+              ? apiUrl(`/api/v1/delivery/sites/${siteId}/media/${mediaId}/download?token=${encodeURIComponent(
                   data.token
-                )}`
+                )}`)
               : '');
           if (path) {
             const a = document.createElement('a');
@@ -490,7 +490,7 @@ export function DetailPage({
       let labels = versionList.map((v) => parseInt(v.label.replace(/\D/g, ''), 10));
       if (labels.filter((n) => Number.isFinite(n)).length < 2) {
         try {
-          const res = await fetch(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`, {
+          const res = await fetch(apiUrl(`/api/v1/contents/${encodeURIComponent(contentId)}/versions`), {
             headers: { Accept: 'application/json' },
             credentials: 'include'
           });
